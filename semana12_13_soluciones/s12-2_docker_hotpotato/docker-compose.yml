@@ -1,0 +1,55 @@
+# Reto 1: 6 nodos (nodo5 y nodo6 agregados SOLO cambiando -peers, sin tocar el Go)
+# Reto 2: servicio centinela interno con profiles ["test"], sin puertos expuestos
+services:
+  nodo1:
+    build: .
+    container_name: mesh_nodo1
+    hostname: nodo1
+    command: ["-name=nodo1", "-peers=nodo2,nodo3,nodo4,nodo5,nodo6"]
+    ports:
+      - "9002:9002"          # se mantiene para el centinela desde el host (opcional)
+    networks: [red_malla_p2p]
+  nodo2:
+    build: .
+    container_name: mesh_nodo2
+    hostname: nodo2
+    command: ["-name=nodo2", "-peers=nodo1,nodo3,nodo4,nodo5,nodo6"]
+    networks: [red_malla_p2p]
+  nodo3:
+    build: .
+    container_name: mesh_nodo3
+    hostname: nodo3
+    command: ["-name=nodo3", "-peers=nodo1,nodo2,nodo4,nodo5,nodo6"]
+    networks: [red_malla_p2p]
+  nodo4:
+    build: .
+    container_name: mesh_nodo4
+    hostname: nodo4
+    command: ["-name=nodo4", "-peers=nodo1,nodo2,nodo3,nodo5,nodo6"]
+    networks: [red_malla_p2p]
+  nodo5:
+    build: .
+    container_name: mesh_nodo5
+    hostname: nodo5
+    command: ["-name=nodo5", "-peers=nodo1,nodo2,nodo3,nodo4,nodo6"]
+    networks: [red_malla_p2p]
+  nodo6:
+    build: .
+    container_name: mesh_nodo6
+    hostname: nodo6
+    command: ["-name=nodo6", "-peers=nodo1,nodo2,nodo3,nodo4,nodo5"]
+    networks: [red_malla_p2p]
+
+  centinela:
+    build:
+      context: .
+      dockerfile: Dockerfile.centinela
+    container_name: mesh_centinela
+    profiles: ["test"]
+    command: ["-target=nodo1:9002", "-valor=50"]   # DNS interno, sin exponer puertos
+    depends_on: [nodo1, nodo2, nodo3, nodo4, nodo5, nodo6]
+    networks: [red_malla_p2p]
+
+networks:
+  red_malla_p2p:
+    driver: bridge

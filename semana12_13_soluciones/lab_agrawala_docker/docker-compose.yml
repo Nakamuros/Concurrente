@@ -1,0 +1,39 @@
+# Actividad 2: nodo1 y nodo2 con el MISMO ticket (500) -> se desempata por NodeAddr ("nodo1:9000" < "nodo2:9000")
+# Actividad 1: para la prueba aleatoria, cambiar todos a -ticket=0 y: docker compose up --force-recreate -d
+# Actividad 3: ejecutar varias veces: docker compose --profile test run --rm centinela
+services:
+  nodo1:
+    build: .
+    container_name: agrawala_nodo1
+    hostname: nodo1
+    command: ["-name=nodo1", "-port=9000", "-ticket=500", "-sc_ms=1500", "-peers=nodo2:9000,nodo3:9000,nodo4:9000"]
+    networks: [red_agrawala_mesh]
+  nodo2:
+    build: .
+    container_name: agrawala_nodo2
+    hostname: nodo2
+    command: ["-name=nodo2", "-port=9000", "-ticket=500", "-sc_ms=1500", "-peers=nodo1:9000,nodo3:9000,nodo4:9000"]
+    networks: [red_agrawala_mesh]
+  nodo3:
+    build: .
+    container_name: agrawala_nodo3
+    hostname: nodo3
+    command: ["-name=nodo3", "-port=9000", "-ticket=890", "-sc_ms=1500", "-peers=nodo1:9000,nodo2:9000,nodo4:9000"]
+    networks: [red_agrawala_mesh]
+  nodo4:
+    build: .
+    container_name: agrawala_nodo4
+    hostname: nodo4
+    command: ["-name=nodo4", "-port=9000", "-ticket=310", "-sc_ms=1500", "-peers=nodo1:9000,nodo2:9000,nodo3:9000"]
+    networks: [red_agrawala_mesh]
+  centinela:
+    build:
+      context: .
+      dockerfile: Dockerfile.centinela
+    profiles: ["test"]
+    command: ["-nodes=nodo1:9000,nodo2:9000,nodo3:9000,nodo4:9000"]
+    depends_on: [nodo1, nodo2, nodo3, nodo4]
+    networks: [red_agrawala_mesh]
+networks:
+  red_agrawala_mesh:
+    driver: bridge

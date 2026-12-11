@@ -1,0 +1,43 @@
+# Ejercicio 2: quórum. Prueba: docker compose up --build -d ; docker stop consenso_nodo5 ;
+#   docker compose --profile test run --rm centinela   (el centinela fallará con nodo5, los otros 4 deciden por timeout)
+services:
+  nodo1:
+    build: .
+    container_name: consenso_nodo1
+    hostname: nodo1
+    command: ["-name=nodo1", "-port=8000", "-vote=1", "-timeout_ms=3000", "-peers=nodo2:8000,nodo3:8000,nodo4:8000,nodo5:8000"]
+    networks: [red_consenso_mesh]
+  nodo2:
+    build: .
+    container_name: consenso_nodo2
+    hostname: nodo2
+    command: ["-name=nodo2", "-port=8000", "-vote=2", "-timeout_ms=3000", "-peers=nodo1:8000,nodo3:8000,nodo4:8000,nodo5:8000"]
+    networks: [red_consenso_mesh]
+  nodo3:
+    build: .
+    container_name: consenso_nodo3
+    hostname: nodo3
+    command: ["-name=nodo3", "-port=8000", "-vote=1", "-timeout_ms=3000", "-peers=nodo1:8000,nodo2:8000,nodo4:8000,nodo5:8000"]
+    networks: [red_consenso_mesh]
+  nodo4:
+    build: .
+    container_name: consenso_nodo4
+    hostname: nodo4
+    command: ["-name=nodo4", "-port=8000", "-vote=1", "-timeout_ms=3000", "-peers=nodo1:8000,nodo2:8000,nodo3:8000,nodo5:8000"]
+    networks: [red_consenso_mesh]
+  nodo5:
+    build: .
+    container_name: consenso_nodo5
+    hostname: nodo5
+    command: ["-name=nodo5", "-port=8000", "-vote=2", "-timeout_ms=3000", "-peers=nodo1:8000,nodo2:8000,nodo3:8000,nodo4:8000"]
+    networks: [red_consenso_mesh]
+  centinela:
+    build:
+      context: .
+      dockerfile: Dockerfile.centinela
+    profiles: ["test"]
+    command: ["-nodes=nodo1:8000,nodo2:8000,nodo3:8000,nodo4:8000,nodo5:8000"]
+    networks: [red_consenso_mesh]
+networks:
+  red_consenso_mesh:
+    driver: bridge

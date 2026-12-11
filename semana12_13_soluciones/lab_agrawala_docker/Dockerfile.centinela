@@ -1,0 +1,8 @@
+FROM golang:1.26-alpine AS builder
+WORKDIR /build
+COPY centinela.go .
+RUN go mod init centinela_trigger && CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o /app/centinela_cli centinela.go
+FROM alpine:3.21
+WORKDIR /app
+COPY --from=builder /app/centinela_cli .
+ENTRYPOINT ["./centinela_cli"]
